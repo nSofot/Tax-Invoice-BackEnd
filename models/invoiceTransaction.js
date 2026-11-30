@@ -14,6 +14,7 @@ const invoiceTransactionSchema = new mongoose.Schema(
     {
         number: { type: String, required: true, trim: true },
         date: { type: Date, required: true },
+        dateOfSupply: { type: Date, required: true },
         supplierTin: { type: String, default: "", trim: true },
         supplierName: { type: String, required: true, trim: true },
         supplierAddress: { type: String, default: "", trim: true },

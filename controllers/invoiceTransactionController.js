@@ -39,6 +39,7 @@ export async function createInvoiceTransaction(req, res) {
 
     const body = req.body || {};
     const date = new Date(body.date);
+    const dateOfSupply = new Date(body.dateOfSupply);
     if (!body.supplierName || !String(body.supplierName).trim()) {
         return res.status(400).json({ message: "Supplier name is required" });
     }
@@ -47,6 +48,9 @@ export async function createInvoiceTransaction(req, res) {
     }
     if (Number.isNaN(date.getTime())) {
         return res.status(400).json({ message: "A valid invoice date is required" });
+    }
+    if (Number.isNaN(dateOfSupply.getTime())) {
+        return res.status(400).json({ message: "A valid date of supply is required" });
     }
     if (!Array.isArray(body.lines) || body.lines.length === 0) {
         return res.status(400).json({ message: "At least one invoice item is required" });
@@ -79,6 +83,7 @@ export async function createInvoiceTransaction(req, res) {
                 invoice = await InvoiceTransaction.create({
                     number,
                     date,
+                    dateOfSupply,
                     supplierTin: body.supplierTin || "",
                     supplierName: String(body.supplierName).trim(),
                     supplierAddress: body.supplierAddress || "",
