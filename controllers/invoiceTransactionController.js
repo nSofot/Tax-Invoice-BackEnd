@@ -12,12 +12,14 @@ function invoicePrefixForDate(date) {
 
 async function getNextInvoiceNumberForDate(date) {
     const prefix = invoicePrefixForDate(date);
-    const latestInvoice = await InvoiceTransaction.findOne({ number: { $regex: `^${prefix}\\d{6}$` } })
-        .sort({ number: -1 })
+    const invoices = await InvoiceTransaction.find({ number: { $regex: /^\d{2}[A-Z]{3}_ACF_\d{6}$/ } })
         .select({ number: 1 })
         .lean();
-    const lastSequence = latestInvoice ? Number(latestInvoice.number.slice(-6)) : 0;
-    if (lastSequence >= 999999) throw new Error(`Invoice sequence for ${prefix.slice(0, 5)} is full`);
+    const lastSequence = invoices.reduce((highest, invoice) => {
+        const sequence = Number(invoice.number.slice(-6));
+        return Math.max(highest, sequence);
+    }, 0);
+    if (lastSequence >= 999999) throw new Error("Invoice sequence is full");
     return `${prefix}${String(lastSequence + 1).padStart(6, "0")}`;
 }
 
